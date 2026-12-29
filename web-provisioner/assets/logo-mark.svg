@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="iOS Backup BLE Unlocker">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .ibu-b-frame { fill: #7FB0FF }
+      .ibu-b-signal { stroke: #4CC9B0 }
+    }
+  </style>
+  <g class="ibu-b-frame" fill="#1856D6">
+    <path fill-rule="evenodd" d="M44 8H76A16 16 0 0 1 92 24V104A16 16 0 0 1 76 120H44A16 16 0 0 1 28 104V24A16 16 0 0 1 44 8Z
+      M44 15H45C47.5 15 46.5 20 52 20H68C73.5 20 72.5 15 75 15H76A9 9 0 0 1 85 24V104A9 9 0 0 1 76 113H44A9 9 0 0 1 35 104V24A9 9 0 0 1 44 15Z"/>
+    <path d="M90 21C104 27 114 39 117 54H122A3 3 0 0 1 124.12 59.12L113.12 70.12A3 3 0 0 1 108.88 70.12L97.88 59.12A3 3 0 0 1 100 54H104.7C102.2 45.5 97.1 39.4 90 35Z"/>
+    <path d="M30 26C14 34 4 48 4 64C4 88 29 106 60 106C81 106 100 98 110 84A6 6 0 0 0 100 77.37C92.5 87.5 77.5 94 60 94C35.5 94 16 80.5 16 64C16 54 21 46 30 40Z"/>
+    <path fill-rule="evenodd" d="M62 48A12 12 0 1 1 62 72A12 12 0 1 1 62 48ZM62 55A5 5 0 1 1 62 65A5 5 0 1 1 62 55Z"/>
+    <path d="M53 63L42.88 73.12A3 3 0 0 0 42 75.24V81A2 2 0 0 0 44 83H49A2 2 0 0 0 51 81V78H54A2 2 0 0 0 56 76V72L59 69Z"/>
+  </g>
+  <path class="ibu-b-signal" d="M46.5 33.73A30.5 30.5 0 0 1 77.5 33.73M52 42.68A20 20 0 0 1 72 42.68" stroke="#0B7565" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>

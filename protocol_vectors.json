@@ -1,0 +1,40 @@
+{
+  "description": "Auto-Authorization Protocol v1 Bit-Exact Cross-Platform Test Vector #1 (Go / C / WebCrypto / Python)",
+  "protocol_version": 1,
+  "vector_1": {
+    "device_udid": "demo-iphone-rfc17-vector-01",
+    "device_id_hash": "sha256:c4f95092cdbff9b7535d3842db929eb711cf6d0f79643acca42dd91c56c75c72",
+    "key_id": "k1",
+    "passcode_mode": "numeric_6",
+    "passcode": "246810",
+    "share_a_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "share_a_b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "share_b_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "share_b_b64": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+    "salt_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+    "salt_b64": "oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8=",
+    "nonce_hex": "c0c1c2c3c4c5c6c7c8c9cacb",
+    "nonce_b64": "wMHCw8TFxsfIycrL",
+    "whsec": "whsec_QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+    "hkdf_info": "iosbackup-autoauth-v1:dek:sha256:c4f95092cdbff9b7535d3842db929eb711cf6d0f79643acca42dd91c56c75c72:k1",
+    "dek_hex": "dc0b3dec40d4114b302ff973ef1f5eb57400682a58ff418a0b865f8dfc6ea217",
+    "aad": "iosbackup-autoauth-v1|aad|sha256:c4f95092cdbff9b7535d3842db929eb711cf6d0f79643acca42dd91c56c75c72|numeric_6|k1",
+    "plaintext_hex": "06323436383130000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "ciphertext_b64": "5BMCnPMzjprucU/oNlSa87GwEOm4ZQ9OMmTumI59Y67pd96+cA8PM5d33/JZSKkjEpWGkjzBzJPRveOt+ywlbQ==",
+    "tag_b64": "+6HVOUuhmqcMixbMUZu5SQ=="
+  },
+  "webhook_vector_a": {
+    "whsec": "whsec_QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+    "webhook_id": "msg_01JRFC17VECTOR0000000001",
+    "webhook_timestamp": "1798256400",
+    "raw_body": "{\"event\":\"auth.request\",\"protocol_version\":1,\"challenge\":\"8PHy8/T19vf4+fr7/P3+/w==\",\"job_id\":\"job_01JRFC17DEMO0001\",\"device_id_hash\":\"sha256:c4f95092cdbff9b7535d3842db929eb711cf6d0f79643acca42dd91c56c75c72\",\"key_id\":\"k1\",\"trigger_mode\":\"automatic\",\"authorization_timeout_sec\":300}",
+    "webhook_signature": "v1,ZXzUZVaWXyGzfmAUVefqGK4Af+pjZ5eT/2IF762UquI="
+  },
+  "webhook_vector_b": {
+    "whsec": "whsec_QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+    "webhook_id": "msg_01JRFC17VECTOR0000000002",
+    "webhook_timestamp": "1798256412",
+    "raw_body": "{\"event\":\"auth.confirmed\",\"protocol_version\":1,\"challenge\":\"4OHi4+Tl5ufo6err7O3u7w==\",\"job_id\":\"job_01JRFC17DEMO0001\",\"device_id_hash\":\"sha256:c4f95092cdbff9b7535d3842db929eb711cf6d0f79643acca42dd91c56c75c72\",\"trigger\":\"transfer_started\"}",
+    "webhook_signature": "v1,Pn9oJPphpM5vdCjj7TKmJBffDUwt+f7AJVggloKkM9w="
+  }
+}

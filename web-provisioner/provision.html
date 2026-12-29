@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-page="provision">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EDF2F6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Unlock Companion · Offline Setup &amp; BLE Pairing</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/provisioner.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+  <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.3M12 19.2v2.3M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 7.5v4.5H15"/><path d="M4.5 16.5V12H9"/><path d="M6.4 8.7A7 7 0 0 1 19 8.2"/><path d="M17.6 15.3A7 7 0 0 1 5 15.8"/></symbol>
+  <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21.5 19.5 2.5 19.5"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.6" fill="currentColor"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5V4z"/><rect x="8" y="4" width="7" height="5"/><rect x="8" y="14" width="8" height="6"/></symbol>
+  <symbol id="icon-usb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="9.5 6.5 12 4 14.5 6.5"/><path d="M12 14h4v-3"/><rect x="14.7" y="8.5" width="2.6" height="2.6" rx="0.4"/><path d="M12 16H8v-2.5"/><circle cx="8" cy="12" r="1.4"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2L5 6v5.4c0 4.4 3 7.7 7 9.4 4-1.7 7-5 7-9.4V6L12 3.2z"/><polyline points="9.2 12 11.2 14 15.2 9.8"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 9.5 17 19 7.5"/></symbol>
+  <symbol id="icon-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><polyline points="8.5 12.2 10.9 14.6 15.8 9.6"/></symbol>
+  <symbol id="icon-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 6.5 9 12 14.5 17.5"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.6" fill="currentColor"/></symbol>
+</svg>
+
+<div class="iosbk-page">
+<div class="iosbk-container">
+
+  <header class="iosbk-topbar">
+    <div class="iosbk-topbar-main">
+      <div class="iosbk-brand">
+        <span class="iosbk-brand-logo" aria-hidden="true">
+          <img src="assets/logo-mark.svg" alt="" width="28" height="28" class="wp-brand-img">
+        </span>
+        <div class="iosbk-brand-copy">
+          <div class="iosbk-title-line">
+            <div class="iosbk-brand-title" data-t="title">Unlock Companion · Flash &amp; Offline Setup</div>
+          </div>
+          <div class="iosbk-brand-sub" data-t="subtitle">Zero compile required — set up your ESP32 Unlock Companion in 4 simple steps</div>
+        </div>
+      </div>
+      <div class="iosbk-topbar-actions">
+        <div class="menu-wrap">
+          <button id="menuBtn" type="button" class="toolbar-icon-btn" aria-controls="menuDropdown" aria-expanded="false" title="Settings">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-settings"></use></svg>
+          </button>
+          <div id="menuDropdown" class="hidden menu-dropdown">
+            <div class="menu-lang-row">
+              <span class="menu-lang-label">Language · 语言</span>
+              <div class="language-switch iosbk-lang-compact" role="group" aria-label="Language">
+                <button type="button" class="lang-btn active" id="langEn">EN</button>
+                <button type="button" class="lang-btn" id="langZh">中文</button>
+              </div>
+            </div>
+            <div class="menu-control-row">
+              <span class="menu-control-label" data-t="theme">Theme</span>
+              <div class="segmented-switch segmented-compact" role="group" aria-label="Theme">
+                <button type="button" class="segmented-btn" id="thSystem" data-t="thSystem">System</button>
+                <button type="button" class="segmented-btn active" id="thLight" data-t="thLight">Light</button>
+                <button type="button" class="segmented-btn" id="thDark" data-t="thDark">Dark</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="iosbk-topbar-meta">
+      <div class="iosbk-row2-left">
+        <a href="index.html" class="iosbk-back-link">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+          <span data-t="backFlash">Back to Step 1 (Flash Firmware)</span>
+        </a>
+      </div>
+      <div class="iosbk-row2-right">
+        <span class="iosbk-badge iosbk-badge-teal">CSP: connect-src 'none'</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="browserWarn" class="wp-banner warn hidden">
+    <svg class="ui-icon"><use href="#icon-alert"></use></svg>
+    <div class="wp-banner-body">
+      <strong data-t="noSerialTitle">Open this page in Chrome or Edge</strong>
+      <div data-t="noSerialSub">This browser does not support Web Serial USB access. Use the offline CLI instead:</div>
+      <pre class="wp-pre">python3 cli/iosbk-provision/iosbk_provision.py --port /dev/cu.usbmodem101</pre>
+    </div>
+  </div>
+
+  <!-- Always keep an explicit Connect / Select USB Serial button -->
+  <div class="wp-serial-bar">
+    <div class="wp-serial-status">
+      <span id="serialDot" class="iosbk-status-dot is-error"></span>
+      <span id="serialStatusText" data-t="serialNotConnected">Board USB Serial not connected yet</span>
+    </div>
+    <div class="wp-actions-group">
+      <button type="button" class="iosbk-btn iosbk-btn-sm" id="refreshHelloBtn" data-t="serialReconnectBtn">Refresh Status</button>
+      <button type="button" class="iosbk-btn iosbk-btn-sm iosbk-btn-soft" id="connectSerialBtn">
+        <svg class="ui-icon"><use href="#icon-usb"></use></svg>
+        <span data-t="serialConnectBtn">Connect / Select USB Port</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="wp-steps" aria-label="Setup Steps">
+    <a class="wp-step done" href="index.html"><span class="wp-step-num">1</span><span class="wp-step-label" data-t="s1">Flash</span></a>
+    <button type="button" class="wp-step active" id="nav2"><span class="wp-step-num">2</span><span class="wp-step-label" data-t="s2">Configure</span></button>
+    <button type="button" class="wp-step" id="nav3"><span class="wp-step-num">3</span><span class="wp-step-label" data-t="s3">Pair BLE</span></button>
+    <button type="button" class="wp-step" id="nav4"><span class="wp-step-num">4</span><span class="wp-step-label" data-t="s4">Copy Config</span></button>
+  </nav>
+
+  <!-- Step 2 -->
+  <section class="wp-card" id="step2">
+    <h1 class="wp-title" data-t="s2Title">Enter Wi-Fi &amp; passcode details</h1>
+    <p class="wp-sub" data-t="s2Sub">Your passcode is split and encrypted locally in browser memory, then written straight over USB.</p>
+
+    <div class="wp-banner teal">
+      <svg class="ui-icon"><use href="#icon-shield"></use></svg>
+      <span data-t="airgapNote">Offline locked (CSP: connect-src 'none', zero network requests). Your passcode is split locally and cleared from this form immediately after writing.</span>
+    </div>
+
+    <div class="wp-banner info">
+      <svg class="ui-icon"><use href="#icon-info"></use></svg>
+      <span data-t="s2RedoTip">To update Wi-Fi or your iPhone passcode later without re-flashing: hold the physical BOOT button for 2.5–5.9s (release when LED switches to steady 4Hz blink) to open a 120s write window, re-submit this form, and paste the updated Step 4 config into iosbackup (your board TLS certificate is automatically kept).</span>
+    </div>
+
+    <div id="gateClosedWarn" class="wp-banner warn hidden">
+      <svg class="ui-icon"><use href="#icon-alert"></use></svg>
+      <span data-t="gateClosedWarn">This board is already provisioned and serial write gate is locked. Hold the physical BOOT button for 2.5–5.9s (release as soon as LED switches to steady 4Hz blink) to open a 120s write window, then click Refresh Status.</span>
+    </div>
+
+    <div class="wp-form-grid">
+      <div class="wp-field full">
+        <label for="inHash" data-t="lHash">iPhone Device ID (copied from iosbackup → Unlock Companion)</label>
+        <input id="inHash" class="iosbk-in iosbk-in-mono" type="text" placeholder="sha256:..." autocomplete="off">
+      </div>
+      <div class="wp-field">
+        <label for="inSsid" data-t="lSsid">2.4 GHz Wi-Fi Name (SSID)</label>
+        <input id="inSsid" class="iosbk-in" type="text" autocomplete="off">
+      </div>
+      <div class="wp-field">
+        <label for="inWpass" data-t="lWpass">Wi-Fi Password</label>
+        <input id="inWpass" class="iosbk-in" type="password" autocomplete="off">
+      </div>
+      <div class="wp-field full">
+        <label for="inMode" data-t="lMode">iPhone Passcode Type</label>
+        <select id="inMode" class="iosbk-in">
+          <option value="numeric_6" selected data-t="mNum6">6-digit numeric (auto-submit, never sends Enter)</option>
+          <option value="numeric_4" data-t="mNum4">4-digit numeric (auto-submit, never sends Enter)</option>
+          <option value="numeric_custom" data-t="mNumCustom">Custom numeric (appends Enter)</option>
+          <option value="alphanumeric" data-t="mAlpha">Alphanumeric (appends Enter)</option>
+        </select>
+      </div>
+      <div class="wp-field full hidden" id="enterTip">
+        <div class="wp-banner warn wp-banner-flush">
+          <svg class="ui-icon"><use href="#icon-alert"></use></svg>
+          <span data-t="enterWarn">Custom length or alphanumeric passcodes send an extra Enter key. Schedule backups strictly during overnight sleep hours.</span>
+        </div>
+      </div>
+      <div class="wp-field">
+        <label for="inP1" data-t="lPass">iPhone Passcode</label>
+        <input id="inP1" class="iosbk-in" type="password" autocomplete="off">
+      </div>
+      <div class="wp-field">
+        <label for="inP2" data-t="lPass2">Confirm Passcode</label>
+        <input id="inP2" class="iosbk-in" type="password" autocomplete="off">
+      </div>
+      <div class="wp-field">
+        <label for="inBleName" data-t="lBleName">Bluetooth Keyboard Name</label>
+        <input id="inBleName" class="iosbk-in" type="text" value="KeyPad-Unlocker" autocomplete="off">
+      </div>
+      <div class="wp-field">
+        <label for="inBlePin" data-t="lBlePin">6-Digit Bluetooth Pair PIN</label>
+        <div class="wp-inline-input">
+          <input id="inBlePin" class="iosbk-in iosbk-in-mono" type="text" maxlength="6" autocomplete="off">
+          <button type="button" class="iosbk-btn iosbk-btn-sm wp-inline-btn" id="rollPinBtn" title="Randomize">
+            <svg class="ui-icon"><use href="#icon-refresh"></use></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <label class="wp-check-row">
+      <input type="checkbox" id="chkHwEnc">
+      <span data-t="hwEncNote">Enable hardware NVS encryption (optional, recommended): permanently uses 1 of 6 one-time chip eFuse key slots (irreversible) to encrypt local NVS storage. Re-flashing this firmware reuses the same slot, and flashing other open-source firmware (ESPHome/Arduino/etc.) stays completely unrestricted.</span>
+    </label>
+
+    <div id="step2Err" class="wp-banner err hidden wp-banner-gap"></div>
+    <div id="writeProgWrap" class="wp-prog-wrap hidden">
+      <div class="wp-prog-meta"><span id="writeLabel">Writing…</span><strong id="writePct">0%</strong></div>
+      <div class="wp-prog-track"><div class="wp-prog-fill" id="writeFill"></div></div>
+    </div>
+
+    <div class="wp-actions">
+      <a class="iosbk-btn" href="index.html" data-t="prev">Back</a>
+      <button type="button" class="iosbk-btn iosbk-btn-lg iosbk-btn-primary" id="writeBtn">
+        <svg class="ui-icon"><use href="#icon-save"></use></svg>
+        <span data-t="writeCta">Write to Board</span>
+      </button>
+    </div>
+
+    <details class="wp-details hidden" id="techLogWrap">
+      <summary data-t="techLog">View local crypto &amp; serial write details</summary>
+      <pre class="wp-pre" id="techLogPre"></pre>
+    </details>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="wp-card hidden" id="step3">
+    <h1 class="wp-title" data-t="s3Title">Pair Bluetooth on your iPhone</h1>
+    <p class="wp-sub" data-t="s3Sub">Once paired, the board hides from public discovery and only accepts your iPhone.</p>
+
+    <div class="wp-pair-box">
+      <div class="wp-pair-name"><span data-t="bleDeviceLabel">Bluetooth name: </span><strong id="showBleName">KeyPad-Unlocker</strong></div>
+      <div class="wp-pair-digits" id="showBlePin">••• •••</div>
+      <div class="wp-pair-timer" id="pairHint" data-t="pairIdle">Click below to open a 60-second pairing window</div>
+    </div>
+
+    <ol class="wp-guide-list">
+      <li data-t="pGuide1">Open iPhone Settings → Bluetooth, tap the name above, and enter the 6-digit PIN.</li>
+      <li data-t="pGuide2">Verify iPhone Settings → Accessibility → Keyboards → Full Keyboard Access is OFF.</li>
+    </ol>
+
+    <div class="wp-banner info">
+      <svg class="ui-icon"><use href="#icon-info"></use></svg>
+      <span data-t="s3RedoTip">To re-pair the SAME iPhone without re-flashing or re-entering Wi-Fi/passcode: hold the physical BOOT button for 6.0–9.9s (release at double-pulse) to clear the old bond and re-pair; your existing iosbackup config stays valid. To switch to a NEW iPhone (different device ID), pause the old device in iosbackup first, then return to Step 2 with the new device ID and import the new Pairing Bundle.</span>
+    </div>
+
+    <div id="step3Err" class="wp-banner warn hidden"></div>
+
+    <div class="wp-actions">
+      <button type="button" class="iosbk-btn" id="backTo2Btn" data-t="prev">Back</button>
+      <div class="wp-actions-group">
+        <button type="button" class="iosbk-btn" id="skipPairBtn" data-t="skipPairBtn">Already paired — view config</button>
+        <button type="button" class="iosbk-btn iosbk-btn-lg iosbk-btn-primary" id="pairBtn" data-t="pairCta">Open 60s Pairing Window</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 4 -->
+  <section class="wp-card hidden" id="step4">
+    <div class="wp-done-hero">
+      <div class="wp-done-icon"><svg class="ui-icon"><use href="#icon-check"></use></svg></div>
+      <h1 class="wp-title" data-t="s4Title">Your Unlock Companion is ready</h1>
+      <p class="wp-sub" data-t="s4Sub">Copy the desensitized pairing config below and paste it into iosbackup → Settings → Unlock Companion.</p>
+      <div class="wp-done-actions">
+        <button type="button" class="iosbk-btn iosbk-btn-lg iosbk-btn-primary" id="copyBundleBtn">
+          <svg class="ui-icon"><use href="#icon-save"></use></svg>
+          <span data-t="copyBundle">Copy Pairing Config</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wp-banner teal wp-banner-flush">
+      <svg class="ui-icon"><use href="#icon-shield"></use></svg>
+      <span data-t="safeNote">This config contains zero passcode, Share_A, or Wi-Fi credentials, and form inputs have been scrubbed. You can unplug USB and place the board near your bedside charger.</span>
+    </div>
+
+    <div class="wp-tip-card">
+      <div class="wp-tip-title" data-t="bootCheatTitle">Day-to-day maintenance: physical BOOT button summary (full guide below)</div>
+      <ul class="wp-tip-list">
+        <li data-t="boot3s">Hold 2.5–5.9s (release at 4Hz steady blink): reset the 2-strike hardware fuse lock to 0/2 and open a 120s serial edit window (keeps Wi-Fi, passcode, and Bluetooth pairing intact).</li>
+        <li data-t="boot5s">Hold 6.0–9.9s (release at double-pulse): clear old Bluetooth bond and open a 60s pairing window (never clears fuse lock); same iPhone keeps existing Pairing Bundle, while a new iPhone requires Step 2 with its new device ID.</li>
+        <li data-t="boot10s">Hold ≥ 10.0s (release at 10Hz rapid blink): factory wipe NVS (clears Wi-Fi, encrypted passcode, and Bluetooth bond while preserving the reusable eFuse slot).</li>
+      </ul>
+    </div>
+
+    <details class="wp-details" open>
+      <summary data-t="rawDetails">View raw JSON config &amp; Docker allowlist snippet</summary>
+      <pre class="wp-pre" id="bundleOutPre"></pre>
+      <pre class="wp-pre" id="cidrOutPre"></pre>
+    </details>
+  </section>
+
+  <!-- Always-visible BOOT physical button & Idle LED status quick reference -->
+  <section class="wp-card wp-guide-card" id="bootLedGuide">
+    <div class="wp-guide-head">
+      <div>
+        <h2 class="wp-title" data-t="guideTitle">Physical BOOT Button &amp; Recovery Quick Reference</h2>
+        <p class="wp-sub wp-banner-flush" data-t="guideSub">ESP32-C3 (GPIO9) · ESP32-S3 (GPIO0) — Reset a fuse lock, switch iPhones, or inspect status without re-flashing.</p>
+      </div>
+    </div>
+
+    <div class="wp-banner info wp-guide-rule">
+      <svg class="ui-icon"><use href="#icon-info"></use></svg>
+      <span data-t="guideGoldenRule">Pro tip (more reliable than counting seconds): for the first 2.5s while holding BOOT, the LED stops idle blinking and holds solid ON (or solid OFF on inverted-LED boards). Release the instant the LED enters your target blink cadence. 1.5–2.49s is a 1s anti-accidental dead zone (no-op).</span>
+    </div>
+
+    <div class="wp-ref-list">
+      <div class="wp-ref-item">
+        <div class="wp-ref-top">
+          <span class="wp-ref-dur dur-neutral" data-t="refShortDur">Tap &lt; 1.5s</span>
+          <span class="wp-ref-action" data-t="refShortTitle">Serial status echo (diagnostics only)</span>
+        </div>
+        <div class="wp-ref-meta">
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelLed">LED cue:</span><span class="wp-ref-v" data-t="refShortLed">1 confirmation blink on release.</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelAct">Action:</span><span class="wp-ref-v" data-t="refShortAct">Prints a desensitized runtime status line over USB Serial (Wi-Fi, HTTPS, BLE, fuse count, free heap).</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelNext">Next steps:</span><span class="wp-ref-v" data-t="refShortNext">No follow-up action needed (for USB serial log inspection only).</span></div>
+        </div>
+      </div>
+
+      <div class="wp-ref-item is-primary">
+        <div class="wp-ref-top">
+          <span class="wp-ref-dur dur-teal" data-t="refResetDur">Hold 2.5 – 5.9s</span>
+          <span class="wp-ref-action" data-t="refResetTitle">Reset 2-strike hardware fuse + open 120s serial write gate</span>
+        </div>
+        <div class="wp-ref-meta">
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelLed">LED cue:</span><span class="wp-ref-v" data-t="refResetLed">LED stops idle blinking and stays solid ON (or solid OFF if polarity is inverted) for 2.5s, then abruptly switches to steady 4Hz blink → release immediately (3 fast blinks confirm).</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelAct">Action:</span><span class="wp-ref-v" data-t="refResetAct">Resets hardware fuse back to 0/2 (clears HTTP 423 lock) and opens a 120s USB serial edit window. Keeps Wi-Fi, passcode shares, TLS cert, and Bluetooth bond intact.</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelNext">Next steps:</span><span class="wp-ref-v" data-t="refResetNext">No Bluetooth re-pairing or Pairing Bundle re-import needed. Simply open iosbackup /auto-auth and click "Probe" to sync the recovered state (if a 6-hour cooldown is still active, click "Clear Cooldown" as well).</span></div>
+        </div>
+      </div>
+
+      <div class="wp-ref-item is-warn">
+        <div class="wp-ref-top">
+          <span class="wp-ref-dur dur-warn" data-t="refPairDur">Hold 6.0 – 9.9s</span>
+          <span class="wp-ref-action" data-t="refPairTitle">Re-pair Bluetooth (same iPhone)</span>
+        </div>
+        <div class="wp-ref-meta">
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelLed">LED cue:</span><span class="wp-ref-v" data-t="refPairLed">At 6s, LED switches to double-pulse rhythm (2 blinks confirm on release).</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelAct">Action:</span><span class="wp-ref-v" data-t="refPairAct">Clears the old Bluetooth bond and opens a 60s pairing window (does not clear a 2-strike hardware fuse lock).</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelNext">Next steps:</span><span class="wp-ref-v" data-t="refPairNext">For the SAME iPhone only: in iPhone Settings → Bluetooth, tap "Forget This Device", then select the companion and enter the 6-digit PIN (no Pairing Bundle re-import needed). For a NEW iPhone (different device ID), first pause the old device in iosbackup, then run Step 2 with the new device ID and import the new Pairing Bundle.</span></div>
+        </div>
+      </div>
+
+      <div class="wp-ref-item is-danger">
+        <div class="wp-ref-top">
+          <span class="wp-ref-dur dur-danger" data-t="refWipeDur">Hold ≥ 10.0s</span>
+          <span class="wp-ref-action" data-t="refWipeTitle">Factory wipe (erase NVS &amp; reboot)</span>
+        </div>
+        <div class="wp-ref-meta">
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelLed">LED cue:</span><span class="wp-ref-v" data-t="refWipeLed">At 10s, LED switches to rapid 10Hz warning blink.</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelAct">Action:</span><span class="wp-ref-v" data-t="refWipeAct">Erases saved Wi-Fi credentials, encrypted passcode data, TLS certificate, and Bluetooth bond and reboots. Any existing hardware encryption slot is preserved and reused without consuming another eFuse slot.</span></div>
+          <div class="wp-ref-row"><span class="wp-ref-k" data-t="refLabelNext">Next steps:</span><span class="wp-ref-v" data-t="refWipeNext">Run this offline Web Provisioner wizard again (no firmware re-flash needed) and import the newly generated Pairing Bundle into iosbackup.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="wp-subhead" data-t="ledLegendTitle">Idle LED Status Legend (when BOOT is not pressed)</h3>
+    <div class="wp-led-grid">
+      <div class="wp-led-item">
+        <span class="wp-led-dot led-unprov" aria-hidden="true"></span>
+        <div class="wp-led-copy">
+          <div class="wp-led-title" data-t="ledUnprovTitle">Unprovisioned (RF off)</div>
+          <div class="wp-led-cadence" data-t="ledUnprovCad">0.5Hz slow blink (1s on / 1s off)</div>
+          <div class="wp-led-desc" data-t="ledUnprovDesc">Awaiting USB provisioning; Wi-Fi &amp; BLE stay off so first-time eFuse NVS encryption is safe.</div>
+        </div>
+      </div>
+      <div class="wp-led-item">
+        <span class="wp-led-dot led-conn" aria-hidden="true"></span>
+        <div class="wp-led-copy">
+          <div class="wp-led-title" data-t="ledConnTitle">Connecting to Wi-Fi</div>
+          <div class="wp-led-cadence" data-t="ledConnCad">2Hz steady blink (0.5s cycle)</div>
+          <div class="wp-led-desc" data-t="ledConnDesc">Joining or reconnecting to your 2.4 GHz Wi-Fi network.</div>
+        </div>
+      </div>
+      <div class="wp-led-item">
+        <span class="wp-led-dot led-ready" aria-hidden="true"></span>
+        <div class="wp-led-copy">
+          <div class="wp-led-title" data-t="ledReadyTitle">Ready &amp; Connected</div>
+          <div class="wp-led-cadence" data-t="ledReadyCad">1 short pulse (150ms) every 10s</div>
+          <div class="wp-led-desc" data-t="ledReadyDesc">Wi-Fi, HTTPS, and encrypted Bluetooth HID link to your bonded iPhone are all ready.</div>
+        </div>
+      </div>
+      <div class="wp-led-item">
+        <span class="wp-led-dot led-idle" aria-hidden="true"></span>
+        <div class="wp-led-copy">
+          <div class="wp-led-title" data-t="ledIdleTitle">Standby (BLE disconnected)</div>
+          <div class="wp-led-cadence" data-t="ledIdleCad">Double pulse every 4s</div>
+          <div class="wp-led-desc" data-t="ledIdleDesc">Provisioned and on Wi-Fi; silently advertising for your bonded iPhone to auto-reconnect.</div>
+        </div>
+      </div>
+      <div class="wp-led-item">
+        <span class="wp-led-dot led-pair" aria-hidden="true"></span>
+        <div class="wp-led-copy">
+          <div class="wp-led-title" data-t="ledPairTitle">Bluetooth Pairing Window</div>
+          <div class="wp-led-cadence" data-t="ledPairCad">Rapid double pulse every 1s (60s)</div>
+          <div class="wp-led-desc" data-t="ledPairDesc">Discoverable now — open iPhone Settings → Bluetooth and enter the 6-digit PIN.</div>
+        </div>
+      </div>
+      <div class="wp-led-item">
+        <span class="wp-led-dot led-sos" aria-hidden="true"></span>
+        <div class="wp-led-copy">
+          <div class="wp-led-title" data-t="ledSosTitle">2-Strike Hardware Fuse Locked</div>
+          <div class="wp-led-cadence" data-t="ledSosCad">SOS Morse blink (... --- ...)</div>
+          <div class="wp-led-desc" data-t="ledSosDesc">Hard-locked (HTTP 423) after 2 unconfirmed unlocks. Hold BOOT for 2.5–5.9s to reset.</div>
+        </div>
+      </div>
+    </div>
+    <p class="wp-footnote" data-t="ledPolarityNote">Note: Onboard LED polarity varies across ESP32-C3/S3 boards (active-low vs active-high). If solid ON/OFF looks inverted, simply follow the blink cadence.</p>
+  </section>
+
+</div>
+<footer class="iosbk-footer">
+  <a href="https://github.com/razeencheng/iosbackup-ble-unlocker" rel="noopener noreferrer" target="_blank">iosbackup-ble-unlocker</a> · Air-Gapped Offline Provisioner (connect-src 'none') · Apache-2.0
+</footer>
+</div>
+
+<!-- Explicit one-time confirmation modal for irreversible eFuse burn -->
+<div id="efuseModal" class="iosbk-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="efuseModalTitle">
+  <div class="iosbk-dialog">
+    <div class="iosbk-dialog-head">
+      <div class="iosbk-dialog-title">
+        <div class="iosbk-dialog-icon warning"><svg class="ui-icon"><use href="#icon-alert"></use></svg></div>
+        <div>
+          <h2 id="efuseModalTitle" data-t="efuseConfirmTitle">Confirm Hardware NVS Encryption (eFuse)?</h2>
+        </div>
+      </div>
+    </div>
+    <div class="iosbk-dialog-body">
+      <p data-t="efuseConfirmBody">The chip has 6 one-time eFuse key slots. Confirming permanently uses 1 slot (irreversible — cannot be cleared by re-flashing) to transparently encrypt NVS secrets. Re-flashing this firmware reuses the same slot, and flashing other open-source firmware remains unrestricted.</p>
+    </div>
+    <div class="iosbk-dialog-foot">
+      <button type="button" class="iosbk-btn" id="efuseConfirmCancel" data-t="efuseConfirmCancel">Cancel (Skip eFuse)</button>
+      <button type="button" class="iosbk-btn iosbk-btn-warning" id="efuseConfirmOk" data-t="efuseConfirmOk">Confirm eFuse Burn</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="iosbk-toast hidden" role="status" aria-live="polite">
+  <svg class="ui-icon wp-toast-icon" aria-hidden="true"><use href="#icon-check-circle"></use></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script type="module" src="assets/provision.js"></script>
+</body>
+</html>

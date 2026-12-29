@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-unity-and-web-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: "Run Host Unity C tests (Protocol v1 Vector #1, NVS commit fail, Strike-2, HID, Serial gate)"
+        run: make -C firmware/test_host test
+      - name: "Run Web Provisioner CSP, i18n, WebCrypto Vector #1 tests"
+        run: node --test web-provisioner/test/provisioner.test.mjs
+      - name: "Run Python CLI Vector #1 self-test"
+        run: |
+          python3 -m pip install cryptography
+          python3 cli/iosbk-provision/iosbk_provision.py --self-test
+
+  build-firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32c3, esp32s3]
+    container:
+      # Pinned ESP-IDF image for reproducible builds
+      image: espressif/idf:v6.0.3
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE_DATE_EPOCH: "1767225600"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.target }} firmware
+        run: |
+          . "${IDF_PATH}/export.sh"
+          set -euo pipefail
+          idf.py --version
+          python3 -m esptool version
+          cd firmware
+          idf.py -B "build-${{ matrix.target }}" \
+            -DSDKCONFIG="build-${{ matrix.target }}/sdkconfig" \
+            -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.${{ matrix.target }}" \
+            -DIDF_TARGET="${{ matrix.target }}" build
+          idf.py -B "build-${{ matrix.target }}" size

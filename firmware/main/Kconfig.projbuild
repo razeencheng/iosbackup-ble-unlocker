@@ -1,0 +1,29 @@
+menu "iosbackup BLE Unlocker"
+
+    config IOSBK_BOOT_GPIO
+        int "Physical BOOT button GPIO"
+        default 9 if IDF_TARGET_ESP32C3
+        default 0
+        help
+            GPIO connected to the physical BOOT button (active-low with internal pull-up).
+            ESP32-C3 uses GPIO9; ESP32-S3 uses GPIO0.
+
+    config IOSBK_LED_GPIO
+        int "Status LED GPIO"
+        default 8 if IDF_TARGET_ESP32C3
+        default 21
+        help
+            Default GPIO for the status LED. Can be overridden in NVS during provisioning.
+
+    config IOSBK_LED_ACTIVE_LOW
+        bool "Status LED is active-low"
+        default y if IDF_TARGET_ESP32C3
+        default n
+        help
+            ESP32-C3 SuperMini onboard LED on GPIO8 is active-low.
+
+    config IOSBK_FW_VERSION
+        string "Firmware version string"
+        default "1.0.0"
+
+endmenu

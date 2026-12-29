@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-artifacts:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v6.0.3
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE_DATE_EPOCH: "1767225600"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build reproducible esp32c3 & esp32s3 merged binaries
+        run: |
+          . "${IDF_PATH}/export.sh"
+          set -euo pipefail
+          idf.py --version
+          python3 -m esptool version
+
+          TAG="${GITHUB_REF_NAME#v}"
+          mkdir -p dist/firmware release-out
+
+          for target in esp32c3 esp32s3; do
+            rm -f firmware/sdkconfig
+            cd firmware
+            idf.py -B "build-${target}" \
+              -DIOSBK_FW_VERSION="${TAG}" \
+              -DSDKCONFIG="build-${target}/sdkconfig" \
+              -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.${target}" \
+              -DIDF_TARGET="${target}" build
+            python3 -m esptool --chip "${target}" merge-bin --flash-mode dio --flash-freq 80m --flash-size 4MB \
+              -o "../dist/firmware/iosbk-unlocker-${target}.bin" \
+              0x0     "build-${target}/bootloader/bootloader.bin" \
+              0x8000  "build-${target}/partition_table/partition-table.bin" \
+              0xf000  "build-${target}/ota_data_initial.bin" \
+              0x20000 "build-${target}/iosbackup_ble_unlocker.bin"
+            cd ..
+          done
+
+          C3_SHA=$(sha256sum dist/firmware/iosbk-unlocker-esp32c3.bin | awk '{print $1}')
+          S3_SHA=$(sha256sum dist/firmware/iosbk-unlocker-esp32s3.bin | awk '{print $1}')
+          C3_SZ=$(stat -c%s dist/firmware/iosbk-unlocker-esp32c3.bin)
+          S3_SZ=$(stat -c%s dist/firmware/iosbk-unlocker-esp32s3.bin)
+
+          cat > dist/firmware/manifest.json <<EOF
+          {
+            "version": "${TAG}",
+            "protocol_version": 1,
+            "builds": {
+              "esp32c3": {
+                "chip": "ESP32-C3",
+                "file": "firmware/iosbk-unlocker-esp32c3.bin",
+                "offset": "0x0",
+                "size": ${C3_SZ},
+                "sha256": "${C3_SHA}"
+              },
+              "esp32s3": {
+                "chip": "ESP32-S3",
+                "file": "firmware/iosbk-unlocker-esp32s3.bin",
+                "offset": "0x0",
+                "size": ${S3_SZ},
+                "sha256": "${S3_SHA}"
+              }
+            }
+          }
+          EOF
+
+          # Explicit web-provisioner whitelist (never overwrite dist/firmware/ or self-copy manifest.json)
+          cp -r web-provisioner/index.html web-provisioner/provision.html web-provisioner/start-local.sh web-provisioner/start-local.bat web-provisioner/assets LICENSE THIRD_PARTY_NOTICES.md dist/
+          (cd dist && zip -r "../release-out/provisioner-offline-v${TAG}.zip" index.html provision.html start-local.sh start-local.bat assets firmware LICENSE THIRD_PARTY_NOTICES.md)
+          cp dist/firmware/iosbk-unlocker-esp32c3.bin dist/firmware/iosbk-unlocker-esp32s3.bin dist/firmware/manifest.json release-out/
+          (cd release-out && sha256sum iosbk-unlocker-esp32c3.bin iosbk-unlocker-esp32s3.bin manifest.json "provisioner-offline-v${TAG}.zip" > SHA256SUMS.txt)
+          (cd release-out && sha256sum -c SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: release-out/*
+
+  publish-release:
+    needs: build-artifacts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: release-out
+      - name: Upload Release Artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-out/*

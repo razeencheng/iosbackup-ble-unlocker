@@ -1,0 +1,38 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "json_lite.c"
+        "crypto_split.c"
+        "fuse_nvs.c"
+        "nvs_store.c"
+        "tls_cert.c"
+        "hid_keymap.c"
+        "ble_policy.c"
+        "ble_hid.c"
+        "https_srv.c"
+        "btn_policy.c"
+        "btn_led.c"
+        "serial_prov.c"
+    INCLUDE_DIRS "."
+    PRIV_REQUIRES
+        esp_app_format
+        bt
+        esp_hid
+        esp_wifi
+        esp_netif
+        esp_event
+        esp_timer
+        esp_coex
+        esp_http_server
+        esp_https_server
+        esp_driver_gpio
+        esp_driver_uart
+        esp_driver_usb_serial_jtag
+        esp_hw_support
+        efuse
+        bootloader_support
+        nvs_flash
+        nvs_sec_provider
+        mbedtls
+        lwip
+)

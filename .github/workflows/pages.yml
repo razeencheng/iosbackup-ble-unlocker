@@ -1,0 +1,91 @@
+name: Deploy Web Provisioner to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-pages:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v6.0.3
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE_DATE_EPOCH: "1767225600"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build firmware & assemble static site
+        run: |
+          . "${IDF_PATH}/export.sh"
+          set -euo pipefail
+          idf.py --version
+          python3 -m esptool version
+
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME:-}" == v* ]]; then
+            FW_VER="${GITHUB_REF_NAME#v}"
+          else
+            FW_VER="1.0.0-${GITHUB_SHA:0:7}"
+          fi
+
+          mkdir -p _site/firmware
+          cp -r web-provisioner/index.html web-provisioner/provision.html web-provisioner/assets LICENSE THIRD_PARTY_NOTICES.md _site/
+
+          for target in esp32c3 esp32s3; do
+            rm -f firmware/sdkconfig
+            cd firmware
+            idf.py -B "build-${target}" \
+              -DIOSBK_FW_VERSION="${FW_VER}" \
+              -DSDKCONFIG="build-${target}/sdkconfig" \
+              -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.${target}" \
+              -DIDF_TARGET="${target}" build
+            python3 -m esptool --chip "${target}" merge-bin --flash-mode dio --flash-freq 80m --flash-size 4MB \
+              -o "../_site/firmware/iosbk-unlocker-${target}.bin" \
+              0x0     "build-${target}/bootloader/bootloader.bin" \
+              0x8000  "build-${target}/partition_table/partition-table.bin" \
+              0xf000  "build-${target}/ota_data_initial.bin" \
+              0x20000 "build-${target}/iosbackup_ble_unlocker.bin"
+            cd ..
+          done
+
+          C3_SHA=$(sha256sum _site/firmware/iosbk-unlocker-esp32c3.bin | awk '{print $1}')
+          S3_SHA=$(sha256sum _site/firmware/iosbk-unlocker-esp32s3.bin | awk '{print $1}')
+          C3_SZ=$(stat -c%s _site/firmware/iosbk-unlocker-esp32c3.bin)
+          S3_SZ=$(stat -c%s _site/firmware/iosbk-unlocker-esp32s3.bin)
+          cat > _site/firmware/manifest.json <<EOF
+          {
+            "version": "${FW_VER}",
+            "protocol_version": 1,
+            "builds": {
+              "esp32c3": {"chip": "ESP32-C3", "file": "firmware/iosbk-unlocker-esp32c3.bin", "offset": "0x0", "size": ${C3_SZ}, "sha256": "${C3_SHA}"},
+              "esp32s3": {"chip": "ESP32-S3", "file": "firmware/iosbk-unlocker-esp32s3.bin", "offset": "0x0", "size": ${S3_SZ}, "sha256": "${S3_SHA}"}
+            }
+          }
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build-pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
